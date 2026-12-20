@@ -1,0 +1,20 @@
+binary: mocksmith 0.1.0
+spec:   docs/fixtures/petstore.json (17106 bytes)
+ok 01  routes are built from the real spec
+ok 02  the server starts and answers
+ok 03  a seeded item matches the documented schema
+ok 04  a POST returns a created item with an id
+ok 05  the item comes back from the server after the POST
+ok 06  the fetched item matches the documented schema
+ok 07  a PUT replaces the item
+ok 08  a DELETE removes the item and it is then a 404
+ok 09  an unknown id is a 404, not a fabricated item
+n=8 min=214ms median=260ms max=301ms
+ok 10  every response carries at least the configured latency
+ok 11  jitter actually spreads the responses
+ok 12  generated data is reproducible for a seed
+ok 13  a different seed gives different data
+ok 14  generated data matches the documented schema
+ok 15  a missing spec is a clean failure
+----
+e2e: 15 checks, 0 failures
