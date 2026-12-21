@@ -80,6 +80,33 @@ top. Measured through `curl` against the real binary with `--latency-ms 200 --ji
 requests: min 201 ms, median 260 ms, max 300 ms. The distribution is uniform by design; it is not a
 long-tail model.
 
+## Performance
+
+Against the release binary with a keep-alive client, serving the Petstore spec:
+
+| Request | Median |
+| --- | --- |
+| `GET` one item, 3 items in the collection | 0.04 ms |
+| `GET` one item, 5000 items in the collection | 0.04 ms |
+| `GET` the whole collection, 5000 items | 11.9 ms (a ~1.3 MB JSON body) |
+
+Single-item latency does not depend on collection size. The method, the fixture and one optimisation
+that was measured and dropped are in `docs/bench.txt`.
+
+## Roadmap
+
+- A reset endpoint and optional persistence, so a test run can start clean without a restart.
+- Validate request bodies and query parameters against the spec, not only responses.
+- `application/xml` and `multipart/form-data` bodies.
+- Auth and CORS flags for mocks that have to sit in front of a real browser.
+- A long-tail latency model (log-normal) instead of uniform jitter.
+
+## Unverified
+
+YAML documents load but no YAML spec from the wild was tried here; Windows and macOS binaries are
+built but only smoke-tested with `--version`; specs with callbacks, links or non-JSON bodies build
+fewer routes than they document. The full list is in `docs/VERIFICATION.md`.
+
 ## Limits
 
 - In memory only: restarting the server resets the data, and there is no persistence or reset
