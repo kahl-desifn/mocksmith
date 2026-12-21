@@ -65,6 +65,18 @@ impl Document {
             bail!("the document lists no paths");
         }
         let components = value.get("components").cloned().unwrap_or(Value::Null);
+        // A $ref that points nowhere would otherwise resolve to an empty schema
+        // and the generator would invent a string for it. Say so instead.
+        let mut missing = Vec::new();
+        collect_missing_refs(value, &components, 0, &mut missing);
+        if !missing.is_empty() {
+            missing.sort();
+            missing.dedup();
+            bail!(
+                "the document references schemas that do not exist: {}",
+                missing.join(", ")
+            );
+        }
         let mut operations = Vec::new();
         for (path, item) in paths {
             let Some(item) = item.as_object() else {
@@ -115,6 +127,37 @@ impl Document {
             }
         }
         names.into_iter().collect()
+    }
+}
+
+/// Collect `$ref` targets that `components` does not define.
+fn collect_missing_refs(
+    value: &Value,
+    components: &Value,
+    depth: usize,
+    missing: &mut Vec<String>,
+) {
+    if depth > 32 {
+        return;
+    }
+    match value {
+        Value::Object(object) => {
+            if let Some(reference) = object.get("$ref").and_then(Value::as_str) {
+                let name = reference.rsplit('/').next().unwrap_or_default();
+                if components.pointer(&format!("/schemas/{name}")).is_none() {
+                    missing.push(reference.to_string());
+                }
+            }
+            for inner in object.values() {
+                collect_missing_refs(inner, components, depth + 1, missing);
+            }
+        }
+        Value::Array(items) => {
+            for item in items {
+                collect_missing_refs(item, components, depth + 1, missing);
+            }
+        }
+        _ => {}
     }
 }
 

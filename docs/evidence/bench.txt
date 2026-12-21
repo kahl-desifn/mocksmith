@@ -1,0 +1,19 @@
+mocksmith 0.1.0, release build, one keep-alive HTTP client (Python http.client)
+against the real binary serving the Petstore spec.
+
+machine: Linux 7.3.4 x86_64 / 1 vCPU (Xeon Platinum 8375C @ 2.90GHz) / 2 GB RAM
+
+request                                   median
+GET one item, 3 items in the collection    0.04 ms
+GET one item, 5000 items in the collection 0.04 ms
+GET the collection, 5000 items            11.9 ms   (a ~1.3 MB JSON body)
+
+Reading the numbers: single-item lookups are flat in collection size, which is
+what the store is for. Listing 5000 items is dominated by writing 1.3 MB of
+JSON, not by the store.
+
+Rejected change: the list handler copied the whole collection out of the store
+before serializing it, so the obvious idea was to serialize while holding the
+lock. Measured: 11.85 ms before, 12.12 ms after, i.e. inside the noise, so the
+change was reverted rather than kept. The rule for this project is to keep only
+gains of 5% or more on a real measurement.

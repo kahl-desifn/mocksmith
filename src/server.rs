@@ -77,9 +77,24 @@ pub fn router(document: &Document, options: Options) -> Router {
         id_styles,
     });
 
+    // `/pets/{petId}` and `/pets/{id}` are the same route to a router: the
+    // parameter name is documentation, not part of the match. Registering both
+    // would panic, so the first spelling wins and the others are folded into it.
+    let mut canonical: std::collections::BTreeMap<String, String> =
+        std::collections::BTreeMap::new();
     let mut router = Router::new();
     for operation in &document.operations {
-        let path = operation.path.clone();
+        let key = route_key(&operation.path);
+        let path = canonical
+            .entry(key)
+            .or_insert_with(|| operation.path.clone())
+            .clone();
+        if path != operation.path {
+            eprintln!(
+                "mocksmith: {} {} uses the same route as {}; serving it there",
+                operation.method, operation.path, path
+            );
+        }
         let has_parameter = operation.path_parameter.is_some();
         router = match (operation.method.as_str(), has_parameter) {
             ("GET", false) => router.route(&path, get(list_items)),
@@ -93,6 +108,21 @@ pub fn router(document: &Document, options: Options) -> Router {
         };
     }
     router.with_state(state)
+}
+
+/// A path with every parameter name removed, so `/pets/{petId}` and
+/// `/pets/{id}` compare equal.
+fn route_key(path: &str) -> String {
+    path.split('/')
+        .map(|segment| {
+            if segment.starts_with('{') && segment.ends_with('}') {
+                "{}"
+            } else {
+                segment
+            }
+        })
+        .collect::<Vec<_>>()
+        .join("/")
 }
 
 fn collection_of(path: &str) -> String {

@@ -19,6 +19,10 @@ Every claim here comes from a command run in this environment. Raw output is in 
 | Refs, including cyclic ones, resolve | inline document with a self-referencing schema | `tests/spec.rs` |
 | The store keeps ids and state correctly | create/get/replace/delete, integer vs string ids | `tests/state.rs` |
 | A missing spec fails cleanly | exit code 2 | `docs/evidence/e2e.txt` check 15 |
+| Two paths differing only in the parameter name do not crash the server | real binary, `GET` and `DELETE` both answered on the shared route | `tests/server_http.rs` |
+| A `$ref` that points nowhere is refused, not invented | binary exits 2 and names the missing schema | `tests/server_http.rs` |
+| Concurrent POSTs get distinct ids | 12 threads posting at once, ids compared | `tests/server_http.rs` |
+| Single-item latency does not grow with collection size | 0.04 ms with 3 items and with 5000 | `docs/bench.txt` |
 
 ## Not verified
 
@@ -39,6 +43,15 @@ Every claim here comes from a command run in this environment. Raw output is in 
   both that and `PUT /pet/{id}`.
 - **A closed pipe is not an error.** `mocksmith routes | head` used to panic on `EPIPE`; output now
   ignores a closed pipe.
+
+- **Two crashes the audit found.** A document with `/pets/{petId}` and `/pets/{id}` panicked at
+  startup, because a router treats those as one route; the loader now folds the second spelling into
+  the first and says so on stderr, and both methods are served. A `$ref` to a missing schema resolved
+  to an empty schema, so the generator invented a string for it; loading now fails with the name of
+  the missing schema.
+- **An optimisation that was measured and dropped.** Serializing the collection inside the store lock
+  instead of copying it first changed 11.85 ms to 12.12 ms on a 5000-item listing: noise, so it was
+  reverted.
 
 ## Known limits at 0.1.0
 

@@ -9,7 +9,7 @@ ok 06  the fetched item matches the documented schema
 ok 07  a PUT replaces the item
 ok 08  a DELETE removes the item and it is then a 404
 ok 09  an unknown id is a 404, not a fabricated item
-n=8 min=214ms median=260ms max=301ms
+n=8 min=208ms median=234ms max=299ms
 ok 10  every response carries at least the configured latency
 ok 11  jitter actually spreads the responses
 ok 12  generated data is reproducible for a seed
