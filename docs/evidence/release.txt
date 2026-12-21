@@ -1,0 +1,10 @@
+=== the published v0.1.0 Linux artifact, downloaded and run ===
+mocksmith 0.1.0
+mocksmith: ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), static-pie linked, BuildID[sha1]=04885730e
+--- serving the real Petstore document ---
+listening on http://127.0.0.1:21050 with 19 routes
+GET /pet/1 ->
+{"category":{"id":1,"name":"Dogs"},"id":1,"name":"doggie","photoUrls":["alpha-873","bravo-794"],"status":"pending","tags":[{"name":"ember-775"},{"id":419}]}
+POST /pet ->
+{"id":10,"name":"released","photoUrls":[]}
+GET /pet/999999 -> 404

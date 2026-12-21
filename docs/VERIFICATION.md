@@ -19,6 +19,7 @@ Every claim here comes from a command run in this environment. Raw output is in 
 | Refs, including cyclic ones, resolve | inline document with a self-referencing schema | `tests/spec.rs` |
 | The store keeps ids and state correctly | create/get/replace/delete, integer vs string ids | `tests/state.rs` |
 | A missing spec fails cleanly | exit code 2 | `docs/evidence/e2e.txt` check 15 |
+| The published v0.1.0 Linux artifact serves the real spec | downloaded `mocksmith-x86_64-unknown-linux-musl.tar.gz`, started it, GET and POST and a 404 | `docs/evidence/release.txt` |
 | Two paths differing only in the parameter name do not crash the server | real binary, `GET` and `DELETE` both answered on the shared route | `tests/server_http.rs` |
 | A `$ref` that points nowhere is refused, not invented | binary exits 2 and names the missing schema | `tests/server_http.rs` |
 | Concurrent POSTs get distinct ids | 12 threads posting at once, ids compared | `tests/server_http.rs` |
